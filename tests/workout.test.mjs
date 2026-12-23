@@ -36,3 +36,15 @@ test("library has unique IDs, form instructions, photos where indicated, and all
     if (photo) assert.ok(existsSync("public/moves/" + id + ".webp"), id);
   });
 });
+
+import { programs } from "../src/workout.ts";
+test("featured routines have unique moves with bodyweight demos", () => {
+  for (const { ids } of programs) {
+    assert.equal(new Set(ids).size, ids.length);
+    for (const id of ids) {
+      const move = library.find((m) => m.id === id);
+      assert.equal(move?.equipment, "bodyweight", id);
+      assert.ok(move.photo, id);
+    }
+  }
+});

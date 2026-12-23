@@ -153,11 +153,6 @@ small {
   color: white;
   letter-spacing: 2px;
 }
-.hero small span {
-  background: #ff4738;
-  width: 32px;
-  height: 3px;
-}
 h1 {
   font:
     italic 800 clamp(62px, 6.3vw, 92px)/0.95 "Barlow Condensed",
@@ -195,7 +190,7 @@ em {
 .primary:hover {
   background: #c22a1f;
 }
-.hero button {
+.intro button {
   margin-top: 30px;
 }
 .library {
@@ -396,13 +391,6 @@ ol {
   text-align: left;
   padding-left: 22px;
 }
-.pair {
-  display: flex;
-  gap: 5px;
-}
-.pair .photo {
-  width: calc(50% - 3px);
-}
 dialog .photo {
   border-radius: 10px;
 }
@@ -443,10 +431,6 @@ dialog .photo {
   font-weight: 800;
   letter-spacing: -3px;
   font-variant-numeric: tabular-nums;
-}
-progress {
-  width: 100%;
-  accent-color: var(--red);
 }
 @media (max-width: 980px) {
   .grid {
@@ -514,7 +498,7 @@ progress {
   .hero small {
     font-size: 10px;
   }
-  .hero button {
+  .intro button {
     margin-top: 20px;
   }
   .heading {
@@ -576,5 +560,428 @@ progress {
       cover,
       cover,
       90% auto;
+  }
+}
+
+/* Featured plans */
+.hero {
+  position: relative;
+  isolation: isolate;
+  box-shadow: 0 18px 38px -24px #11141d80;
+}
+.hero:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(ellipse at 4% 125%, #fa3f2366, transparent 39%),
+    linear-gradient(0deg, #0d101496, transparent 40%);
+}
+.hero small svg {
+  color: #ff5648;
+}
+.programs,
+.transport {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  background: #18181bd6;
+  padding: 5px;
+  border-radius: 35px;
+  border: 1px solid #ffffff42;
+  backdrop-filter: blur(15px);
+}
+.programs {
+  position: absolute;
+  bottom: 43px;
+  right: 4%;
+}
+.programs button,
+.transport button {
+  background: transparent;
+  border: 0;
+  color: #fff;
+  border-radius: 32px;
+  min-height: 40px;
+  padding: 0 16px;
+}
+.programs button[aria-pressed="true"],
+.transport button[aria-pressed="true"] {
+  background: white;
+  color: #18181b;
+  box-shadow: 0 2px 8px #1112;
+}
+.programs button:hover,
+.transport button:hover {
+  background: #ffdfd8;
+  color: #a12117;
+}
+.primary {
+  background: linear-gradient(115deg, #e93726, #d02c1f);
+  box-shadow: 0 7px 18px -7px #ee382889;
+}
+.primary:hover {
+  filter: brightness(1.08);
+}
+.search:focus-within {
+  box-shadow: 0 0 0 4px #ed3c2917;
+  border-color: #df3024;
+}
+.search input:focus {
+  outline: none;
+}
+select {
+  appearance: none;
+  background: white
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='10' viewBox='0 0 14 10'%3E%3Cpath d='m2 2 5 5 5-5' stroke='%23222' stroke-width='1.6' fill='none'/%3E%3C/svg%3E")
+    no-repeat right 9px center;
+}
+.select select,
+select {
+  padding-right: 32px;
+}
+.copy {
+  padding-right: 52px;
+}
+.copy small {
+  font-size: 12px;
+  letter-spacing: 0.6px;
+}
+.quick {
+  position: absolute;
+  right: 10px;
+  bottom: 14px;
+  padding: 0;
+  width: 38px;
+  min-height: 38px;
+  border-radius: 50%;
+  border: 0;
+  background: #f1f2f5;
+}
+.quick[aria-pressed="true"] {
+  color: white;
+  background: var(--red);
+}
+.icon[aria-pressed="true"] {
+  background: #fff0eb;
+}
+article:has(.quick[aria-pressed="true"]) {
+  border-color: #ffb4a9;
+}
+.chips button:hover {
+  border-color: #ea493a;
+}
+.chips {
+  scrollbar-width: thin;
+}
+dialog::backdrop {
+  backdrop-filter: blur(7px);
+  background: #0d0e15b3;
+}
+.close {
+  z-index: 4;
+}
+.details {
+  width: min(1060px, 95%);
+  padding: 0;
+}
+.detailGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+.showcase {
+  background:
+    radial-gradient(ellipse at top left, #472420, transparent 55%), #17181c;
+  color: white;
+  padding: 36px;
+  min-width: 0;
+}
+.showcase small {
+  color: #ff8578;
+}
+.showcase h2 {
+  font: italic 800 clamp(36px, 4vw, 54px)/1 "Barlow Condensed";
+  text-transform: uppercase;
+  letter-spacing: 0;
+  margin-bottom: 24px;
+}
+.showcase .primary {
+  flex: 1;
+  padding: 0 10px;
+}
+.showcase .icon {
+  width: 50px;
+  height: 50px;
+  border-radius: 13px;
+  border: none;
+  color: #222;
+}
+.showcase .icon[aria-pressed="true"] {
+  color: var(--red);
+}
+.showcase p {
+  color: #bbbcc4;
+  font-size: 14px;
+  margin-bottom: 0;
+}
+.tags {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.tags span {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  background: #ffffff12;
+  border: 1px solid #ffffff20;
+  border-radius: 24px;
+  padding: 7px 12px;
+  font-size: 14px;
+  text-transform: capitalize;
+}
+.viewer {
+  border-radius: 16px;
+  background: #08090b;
+  overflow: hidden;
+}
+.viewer .photo {
+  border-radius: 0;
+}
+.transport {
+  justify-content: center;
+  border: none;
+  padding: 10px 14px;
+  background: none;
+}
+.transport button {
+  flex: 1;
+}
+.transport .loop {
+  flex: none;
+  background: #323337;
+  width: 40px;
+  margin-right: 8px;
+}
+.guide {
+  padding: 38px 32px;
+  max-height: min(740px, 92dvh);
+  overflow: auto;
+}
+.guide h3 {
+  font-size: 22px;
+  margin: 28px 0 20px;
+}
+.guide h3:first-child {
+  margin-top: 2px;
+}
+.guide ol {
+  counter-reset: step;
+  list-style: none;
+  padding: 0;
+}
+.guide li {
+  position: relative;
+  counter-increment: step;
+  padding-left: 42px;
+  margin-bottom: 18px;
+}
+.guide li:before {
+  content: counter(step);
+  position: absolute;
+  left: 0;
+  background: #ffede8;
+  color: #b72718;
+  border-radius: 50%;
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  font-size: 14px;
+  font-weight: 750;
+}
+.guide a {
+  font-size: 14px;
+  font-weight: 650;
+}
+.line:hover {
+  color: #b72718;
+}
+.session > .photo {
+  max-width: min(100%, 40dvh);
+  margin: auto;
+}
+.dial {
+  --tone: #d63323;
+  width: clamp(115px, 20dvh, 158px);
+  position: relative;
+  margin: 18px auto 0;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+}
+.dial.recovery {
+  --tone: #00826d;
+}
+.dial svg {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  inset: 0;
+  transform: rotate(-90deg);
+  stroke-width: 6;
+  stroke: #eceef1;
+  fill: none;
+}
+.dial circle:last-child {
+  stroke: var(--tone);
+  stroke-linecap: round;
+}
+.clock {
+  font-size: clamp(40px, 7dvh, 54px);
+  line-height: 1;
+}
+.clock small {
+  margin-top: 5px;
+  color: var(--tone);
+}
+.session .row button {
+  min-height: 50px;
+  flex: 1;
+}
+.session p {
+  margin: 10px 0;
+}
+.session .row {
+  margin: 10px 0;
+}
+@media (max-width: 880px) {
+  .programs {
+    position: static;
+    width: max-content;
+    max-width: 100%;
+    margin-top: 24px;
+  }
+  .programs button {
+    padding: 0 11px;
+    font-size: 14px;
+  }
+  .showcase,
+  .guide {
+    padding: 24px 18px;
+  }
+}
+@media (max-width: 740px) {
+  .detailGrid {
+    display: block;
+  }
+  .guide {
+    max-height: none;
+    overflow: visible;
+  }
+  .details {
+    width: 100%;
+    max-width: 100%;
+    margin: auto 0 0;
+    border-radius: 22px 22px 0 0;
+  }
+  .showcase h2 {
+    margin-bottom: 16px;
+  }
+  .details .row {
+    margin: 14px 0;
+  }
+  .programs {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .programs button {
+    padding: 0 7px;
+    flex: auto;
+    font-size: clamp(12px, 3.4vw, 14px);
+  }
+  .copy {
+    padding: 12px 10px 54px;
+  }
+  .quick {
+    right: 9px;
+    bottom: 9px;
+  }
+  .copy small {
+    letter-spacing: 0;
+  }
+  .hero {
+    padding-bottom: 18px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+  }
+  @keyframes pop {
+    0% {
+      transform: scale(0.72);
+    }
+    55% {
+      transform: scale(1.22);
+    }
+  }
+  @keyframes reveal {
+    from {
+      opacity: 0;
+      transform: translateX(-12px);
+    }
+  }
+  .intro,
+  .detailGrid,
+  .session h2 {
+    animation: reveal 0.34s ease-out;
+  }
+  dialog[open],
+  article {
+    animation: rise 0.32s ease-out backwards;
+  }
+  article:nth-child(4n + 2) {
+    animation-delay: 0.045s;
+  }
+  article:nth-child(4n + 3) {
+    animation-delay: 0.09s;
+  }
+  article:nth-child(4n) {
+    animation-delay: 0.135s;
+  }
+  button,
+  article,
+  .search {
+    transition:
+      transform 0.2s,
+      box-shadow 0.22s,
+      background-color 0.24s,
+      border-color 0.2s,
+      color 0.18s;
+  }
+  button:active {
+    transform: scale(0.96);
+  }
+  .icon[aria-pressed="true"] svg,
+  .quick[aria-pressed="true"] svg,
+  nav b {
+    animation: pop 0.32s ease-out;
+  }
+  .dial circle:last-child {
+    transition: stroke-dashoffset 1s linear;
+  }
+  @media (hover: hover) {
+    article:hover {
+      box-shadow: 0 16px 36px -16px #15192144;
+      transform: translateY(-5px);
+    }
+    .primary:hover {
+      transform: translateY(-2px);
+    }
   }
 }

@@ -80,8 +80,24 @@ export default function Session({
       </small>
       <h2 aria-live="polite">{rest ? "Rest" : move.name}</h2>
       <Photo move={rest && !last ? next : move} animate={!rest && !!start} />
-      <div className="clock">00:{String(remaining).padStart(2, "0")}</div>
-      <progress max={rest ? 20 : 40} value={remaining} />
+      <div className={"dial" + (rest ? " recovery" : "")}>
+        <svg viewBox="0 0 120 120" aria-hidden="true">
+          <circle cx="60" cy="60" r="55" />
+          <circle
+            key={String(rest)}
+            cx="60"
+            cy="60"
+            r="55"
+            pathLength="100"
+            strokeDasharray="100"
+            strokeDashoffset={100 * (1 - remaining / (rest ? 20 : 40))}
+          />
+        </svg>
+        <div className="clock" role="timer">
+          {String(remaining).padStart(2, "0")}
+          <small>{!start ? "Paused" : rest ? "Rest" : "Work"}</small>
+        </div>
+      </div>
       <p>
         {rest
           ? last
@@ -118,7 +134,12 @@ export default function Session({
         <Square />
         End workout
       </button>
-      {!start && <Instructions key={move.id} id={move.id} />}
+      {!start && (
+        <Instructions
+          key={rest && !last ? next.id : move.id}
+          id={rest && !last ? next.id : move.id}
+        />
+      )}
     </div>
   );
 }

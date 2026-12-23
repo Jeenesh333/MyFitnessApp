@@ -14,7 +14,7 @@ export const groups: Record<string, string[]> = {
   Core: ["abdominals"],
 };
 export const featured = [
-  "Jumping_Jacks",
+  "Arm_Circles",
   "Bodyweight_Squat",
   "Pushups",
   "Superman",
@@ -39,3 +39,22 @@ export function readList(raw: string | null, valid: Set<string>): string[] {
     ? [...new Set<string>(ids.filter((id) => valid.has(id)))]
     : [];
 }
+export const programs = [
+  { title: "Full body", focus: "strength", ids: featured },
+  {
+    title: "Core",
+    focus: "control",
+    ids: ["Dead_Bug", "Crunches", "Reverse_Crunch", "Plank"],
+  },
+  {
+    title: "Lower body",
+    focus: "power",
+    ids: [
+      "Bodyweight_Squat",
+      "Bodyweight_Walking_Lunge",
+      "Butt_Lift_Bridge",
+      "Split_Squats",
+      "Glute_Kickback",
+    ],
+  },
+];

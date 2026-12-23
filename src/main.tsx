@@ -10,16 +10,17 @@ import {
   Plus,
   Check,
   X,
-  ArrowUpRight,
+  Zap,
   Layers,
-  ChevronRight,
+  CirclePlus,
   Flame,
   ListChecks,
   Trash2,
   SlidersHorizontal,
 } from "lucide-react";
 import { all, equipment, moves, type Move } from "./library";
-import { featured, groups, readList } from "./workout";
+import { Viewer } from "./Viewer";
+import { programs, groups, readList } from "./workout";
 import Session from "./Session";
 import { Photo } from "./Photo";
 import "@fontsource-variable/inter/index.css";
@@ -62,6 +63,8 @@ function App() {
   const [gear, setGear] = useState("");
   const [limit, setLimit] = useState(12);
   const [routine, setRoutine] = useState<string[] | null>(null);
+  const [program, setProgram] = useState(0);
+  const selected = programs[program];
   const [active, setActive] = useState(false);
   const [rounds, setRounds] = useState(3);
   const dialog = useRef<HTMLDialogElement>(null);
@@ -196,31 +199,48 @@ function App() {
       </header>
       <main className="wrap">
         {tab === "Explore" && (
-          <section className="hero">
-            <small>
-              <span />
-              Featured workout
-            </small>
-            <h1>
-              Full body <em>strength</em>
-            </h1>
-            <div className="facts">
-              <span>
-                <Clock3 />
-                18 min
-              </span>
-              <span>
-                <Layers />6 exercises
-              </span>
-              <span>
-                <Dumbbell />
-                Bodyweight
-              </span>
+          <section className="hero" data-program={program}>
+            <div key={program} className="intro" aria-live="polite">
+              <small>
+                <Zap fill="currentColor" /> Featured workout
+              </small>
+              <h1>
+                {selected.title} <em>{selected.focus}</em>
+              </h1>
+              <div className="facts">
+                <span>
+                  <Clock3 />
+                  {selected.ids.length * 3} min
+                </span>
+                <span>
+                  <Layers />
+                  {selected.ids.length} exercises
+                </span>
+                <span>
+                  <Dumbbell />
+                  Bodyweight
+                </span>
+              </div>
+              <button className="primary" onClick={() => preview(selected.ids)}>
+                <Play fill="currentColor" />
+                Start workout
+              </button>
             </div>
-            <button className="primary" onClick={() => preview(featured)}>
-              <Play fill="currentColor" />
-              Start workout
-            </button>
+            <div
+              className="programs"
+              role="group"
+              aria-label="Featured workouts"
+            >
+              {programs.map((item, i) => (
+                <button
+                  key={item.title}
+                  aria-pressed={i === program}
+                  onClick={() => setProgram(i)}
+                >
+                  {item.title}
+                </button>
+              ))}
+            </div>
           </section>
         )}
         <section className="library">
@@ -308,10 +328,7 @@ function App() {
                     <small>
                       {m.primaryMuscles[0]} · {m.equipment}
                     </small>
-                    <h3>
-                      {m.name}
-                      <ArrowUpRight />
-                    </h3>
+                    <h3>{m.name}</h3>
                   </div>
                 </button>
                 {custom ? (
@@ -323,7 +340,21 @@ function App() {
                     <Trash2 />
                   </button>
                 ) : (
-                  bookmark(m)
+                  <>
+                    {bookmark(m)}
+                    <button
+                      className="quick"
+                      aria-pressed={plan.ids.includes(m.id)}
+                      aria-label={
+                        (plan.ids.includes(m.id)
+                          ? "Remove from workout: "
+                          : "Add to workout: ") + m.name
+                      }
+                      onClick={() => plan.toggle(m.id)}
+                    >
+                      {plan.ids.includes(m.id) ? <Check /> : <CirclePlus />}
+                    </button>
+                  </>
                 )}
               </article>
             ))}
@@ -358,6 +389,7 @@ function App() {
       </main>
       <dialog
         ref={dialog}
+        className={detail && !routine ? "details" : ""}
         aria-label={
           active
             ? "Workout timer"
@@ -382,7 +414,9 @@ function App() {
             <>
               <small>Workout preview</small>
               <h2>
-                {routine === featured ? "Full body strength" : "My workout"}
+                {routine === selected.ids
+                  ? selected.title + " " + selected.focus
+                  : "My workout"}
               </h2>
               <p>
                 {routine.length * rounds} min · 40s work / 20s rest per exercise
@@ -419,58 +453,65 @@ function App() {
           )
         ) : (
           detail && (
-            <>
-              <small>
-                {detail.primaryMuscles.join(", ")} · {detail.level}
-              </small>
-              <h2>{detail.name}</h2>
-              <p className="gear">
-                {detail.equipment} · {detail.category}
-              </p>
-              {detail.photo && (
-                <div className="pair">
-                  <Photo move={detail} />
-                  <Photo move={detail} end />
+            <div className="detailGrid" key={detail.id}>
+              <div className="showcase">
+                <small>
+                  {detail.level} · {detail.category}
+                </small>
+                <h2>{detail.name}</h2>
+                {detail.photo && <Viewer move={detail} />}
+                <div className="row">
+                  {add(detail)}
+                  {bookmark(detail)}
                 </div>
-              )}
-              <div className="row">
-                {add(detail)}
-                {bookmark(detail)}
+                <div className="tags">
+                  <span>
+                    <Dumbbell />
+                    {detail.equipment}
+                  </span>
+                  {detail.primaryMuscles.map((m) => (
+                    <span key={m}>{m}</span>
+                  ))}
+                </div>
+                {detail.secondaryMuscles.length > 0 && (
+                  <p>Also works {detail.secondaryMuscles.join(", ")}</p>
+                )}
               </div>
-              {warning}
-              <h3>How to do it</h3>
-              <Instructions key={detail.id} id={detail.id} />
-              <a
-                href={
-                  "https://www.youtube.com/results?search_query=" +
-                  encodeURIComponent(detail.name + " exercise technique")
-                }
-                target="_blank"
-                rel="noreferrer"
-              >
-                Find videos on YouTube ↗
-              </a>
-              <h3>Similar exercises</h3>
-              {all
-                .filter(
-                  (m) =>
-                    m !== detail &&
-                    m.primaryMuscles[0] === detail.primaryMuscles[0],
-                )
-                .sort(
-                  (a, b) =>
-                    Number(b.equipment === detail.equipment) -
-                    Number(a.equipment === detail.equipment),
-                )
-                .slice(0, 3)
-                .map((m) => (
-                  <button key={m.id} className="line" onClick={() => show(m)}>
-                    <Photo move={m} />
-                    {m.name}
-                    <ChevronRight />
-                  </button>
-                ))}
-            </>
+              <div className="guide">
+                {warning}
+                <h3>How to do it</h3>
+                <Instructions key={detail.id} id={detail.id} />
+                <a
+                  href={
+                    "https://www.youtube.com/results?search_query=" +
+                    encodeURIComponent(detail.name + " exercise technique")
+                  }
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  Find videos on YouTube
+                </a>
+                <h3>Similar exercises</h3>
+                {all
+                  .filter(
+                    (m) =>
+                      m !== detail &&
+                      m.primaryMuscles[0] === detail.primaryMuscles[0],
+                  )
+                  .sort(
+                    (a, b) =>
+                      Number(b.equipment === detail.equipment) -
+                      Number(a.equipment === detail.equipment),
+                  )
+                  .slice(0, 3)
+                  .map((m) => (
+                    <button key={m.id} className="line" onClick={() => show(m)}>
+                      <Photo move={m} />
+                      {m.name}
+                    </button>
+                  ))}
+              </div>
+            </div>
           )
         )}
       </dialog>
