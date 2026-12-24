@@ -1,9 +1,20 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
     <meta name="referrer" content="no-referrer" />
+    <script>
+      let theme = "dark";
+      try {
+        if (localStorage.getItem("myfitness.theme") === "light")
+          theme = "light";
+      } catch {}
+      document.documentElement.dataset.theme = theme;
+    </script>
     <title>MyFitness · Workout studio</title>
   </head>
   <body style="margin: 0">

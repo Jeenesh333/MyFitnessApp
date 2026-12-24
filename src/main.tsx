@@ -12,7 +12,9 @@ import {
   X,
   Zap,
   Layers,
-  CirclePlus,
+  Moon,
+  Sun,
+  ChartNoAxesColumnIncreasing,
   Flame,
   ListChecks,
   Trash2,
@@ -54,6 +56,21 @@ function route() {
   return id ? (moves.get(id) ?? null) : null;
 }
 function App() {
+  const [dark, setDark] = useState(
+    document.documentElement.dataset.theme === "dark",
+  );
+  function toggleTheme() {
+    const theme = dark ? "light" : "dark";
+    document.documentElement.dataset.theme = theme;
+    setDark(!dark);
+    try {
+      localStorage.setItem("myfitness.theme", theme);
+    } catch {
+      /* Session only */
+    }
+  }
+  const [level, setLevel] = useState("");
+
   const saved = useList("myfitness.saved");
   const plan = useList("myfitness.plan");
   const [detail, setDetail] = useState(route);
@@ -95,6 +112,7 @@ function App() {
   }
   function reset() {
     setGroup("All");
+    setLevel("");
     setGear("");
     setQuery("");
     setLimit(12);
@@ -123,6 +141,7 @@ function App() {
       .toLowerCase()
       .replaceAll("-", " ");
     return (
+      (!level || level === m.level) &&
       (!gear || gear === m.equipment) &&
       (group === "All" ||
         m.primaryMuscles.some((x) => groups[group].includes(x))) &&
@@ -182,7 +201,7 @@ function App() {
             </span>
             MyFitness
           </button>
-          <nav>
+          <nav aria-label="Main">
             {["Explore", "My workout", "Saved"].map((t, i) => (
               <button
                 key={t}
@@ -195,6 +214,14 @@ function App() {
               </button>
             ))}
           </nav>
+          <button
+            className="icon theme"
+            aria-label={dark ? "Use light theme" : "Use dark theme"}
+            title={dark ? "Light theme" : "Dark theme"}
+            onClick={toggleTheme}
+          >
+            {dark ? <Sun /> : <Moon />}
+          </button>
         </div>
       </header>
       <main className="wrap">
@@ -251,7 +278,9 @@ function App() {
                 : custom
                   ? "My workout"
                   : "Saved exercises"}{" "}
-              <sup>{results.length}</sup>
+              <sup aria-live="polite" aria-atomic="true">
+                {results.length}
+              </sup>
             </h2>
             {custom ? (
               plan.ids.length > 0 && (
@@ -299,63 +328,106 @@ function App() {
                   </button>
                 ))}
               </div>
-              <label className="select">
-                <SlidersHorizontal />
-                <select
-                  aria-label="Equipment"
-                  value={gear}
-                  onChange={(e) => {
-                    setGear(e.target.value);
-                    setLimit(12);
-                  }}
-                >
-                  <option value="">Equipment</option>
-                  {equipment.map((g) => (
-                    <option key={g} value={g}>
-                      {g}
-                    </option>
-                  ))}
-                </select>
-              </label>
+              <div className="tools">
+                <label className="select">
+                  <ChartNoAxesColumnIncreasing />
+                  <select
+                    aria-label="Difficulty"
+                    value={level}
+                    onChange={(e) => {
+                      setLevel(e.target.value);
+                      setLimit(12);
+                    }}
+                  >
+                    <option value="">All levels</option>
+                    {["beginner", "intermediate", "expert"].map((v) => (
+                      <option key={v} value={v}>
+                        {v}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label className="select">
+                  <SlidersHorizontal />
+                  <select
+                    aria-label="Equipment"
+                    value={gear}
+                    onChange={(e) => {
+                      setGear(e.target.value);
+                      setLimit(12);
+                    }}
+                  >
+                    <option value="">Equipment</option>
+                    {equipment.map((g) => (
+                      <option key={g} value={g}>
+                        {g}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              </div>
             </div>
           )}
+          {!custom &&
+            (query || gear || level || group !== "All") &&
+            results.length > 0 && (
+              <button className="clear" onClick={reset}>
+                <X />
+                Clear filters
+              </button>
+            )}
           <div className="grid">
             {results.slice(0, limit).map((m) => (
               <article key={m.id}>
-                <button className="card" onClick={() => show(m)}>
+                <button
+                  className="card"
+                  aria-label={
+                    "View " + m.name + " · " + m.level + " · " + m.equipment
+                  }
+                  onClick={() => show(m)}
+                >
                   <Photo move={m} />
                   <div className="copy">
-                    <small>
-                      {m.primaryMuscles[0]} · {m.equipment}
-                    </small>
+                    <small>{m.primaryMuscles[0]}</small>
                     <h3>{m.name}</h3>
+                    <span className="equipment">{m.equipment}</span>
                   </div>
                 </button>
-                {custom ? (
-                  <button
-                    className="icon"
-                    aria-label={"Remove " + m.name}
-                    onClick={() => plan.toggle(m.id)}
-                  >
-                    <Trash2 />
-                  </button>
-                ) : (
-                  <>
-                    {bookmark(m)}
+                <div className="cardFoot">
+                  <span className="difficulty" data-level={m.level}>
+                    <i aria-hidden="true">
+                      <b />
+                      <b />
+                      <b />
+                    </i>
+                    {m.level}
+                  </span>
+                  {custom ? (
                     <button
                       className="quick"
-                      aria-pressed={plan.ids.includes(m.id)}
-                      aria-label={
-                        (plan.ids.includes(m.id)
-                          ? "Remove from workout: "
-                          : "Add to workout: ") + m.name
-                      }
+                      aria-label={"Remove " + m.name}
                       onClick={() => plan.toggle(m.id)}
                     >
-                      {plan.ids.includes(m.id) ? <Check /> : <CirclePlus />}
+                      <Trash2 />
                     </button>
-                  </>
-                )}
+                  ) : (
+                    <>
+                      {bookmark(m)}
+                      <button
+                        className="quick"
+                        aria-pressed={plan.ids.includes(m.id)}
+                        aria-label={
+                          (plan.ids.includes(m.id)
+                            ? "Remove from workout: "
+                            : "Add to workout: ") + m.name
+                        }
+                        onClick={() => plan.toggle(m.id)}
+                      >
+                        {plan.ids.includes(m.id) ? <Check /> : <Plus />}
+                      </button>
+                    </>
+                  )}
+                </div>
               </article>
             ))}
           </div>
@@ -403,9 +475,11 @@ function App() {
         }}
       >
         {!active && (
-          <button className="icon close" aria-label="Close" onClick={close}>
-            <X />
-          </button>
+          <div className="dismiss">
+            <button className="icon close" aria-label="Close" onClick={close}>
+              <X />
+            </button>
+          </div>
         )}
         {routine ? (
           active ? (
@@ -477,7 +551,12 @@ function App() {
                   <p>Also works {detail.secondaryMuscles.join(", ")}</p>
                 )}
               </div>
-              <div className="guide">
+              <div
+                className="guide"
+                tabIndex={0}
+                role="region"
+                aria-label="Exercise instructions"
+              >
                 {warning}
                 <h3>How to do it</h3>
                 <Instructions key={detail.id} id={detail.id} />
